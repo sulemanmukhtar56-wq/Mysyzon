@@ -11,67 +11,327 @@
     window.dataLayer = window.dataLayer || [];
     function gtag(){ dataLayer.push(arguments); }
     gtag('js', new Date());
-    gtag('config', 'G-XXXXXXXXXX', {
-      anonymize_ip: true   // strips last octet of IP — required in many regions
+    gtag('config', 'G-XXXXXXXXXX', { anonymize_ip: true });
+
+    // Track how long visitors stay on the page
+    const _start = Date.now();
+    window.addEventListener('beforeunload', () => {
+      const seconds = Math.round((Date.now() - _start) / 1000);
+      gtag('event', 'time_on_page', { value: seconds, metric_name: 'seconds' });
+    });
+
+    // Track scroll depth (25 / 50 / 75 / 100 %)
+    const _milestones = new Set();
+    window.addEventListener('scroll', () => {
+      const pct = Math.round((window.scrollY + window.innerHeight) / document.body.scrollHeight * 100);
+      [25, 50, 75, 100].forEach(m => {
+        if (pct >= m && !_milestones.has(m)) {
+          _milestones.add(m);
+          gtag('event', 'scroll_depth', { percent: m });
+        }
+      });
     });
   </script>
 
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+    :root {
+      --bg:      #0a0a0a;
+      --surface: #141414;
+      --border:  #222;
+      --accent:  #c9a86c;
+      --text:    #e8e8e8;
+      --muted:   #777;
+    }
+
+    html { scroll-behavior: smooth; }
+
     body {
-      font-family: 'Segoe UI', sans-serif;
-      background: #0f0f0f;
-      color: #f0f0f0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 2.5rem;
+      background: rgba(10,10,10,.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      z-index: 100;
+    }
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2rem;
+    }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .9rem;
+      letter-spacing: .04em;
+      transition: color .2s;
+    }
+    nav a:hover { color: var(--text); }
+
+    /* ── HERO ── */
+    .hero {
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 2rem;
+      padding: 6rem 2rem 4rem;
+      background:
+        radial-gradient(ellipse 70% 50% at 50% 0%, rgba(201,168,108,.08) 0%, transparent 70%),
+        var(--bg);
     }
-
-    h1 {
-      font-size: clamp(2rem, 6vw, 4rem);
-      letter-spacing: 0.08em;
-      color: #fff;
-      margin-bottom: 1rem;
+    .hero-tag {
+      font-size: .75rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
     }
-
-    p {
-      font-size: 1.1rem;
-      color: #aaa;
-      max-width: 480px;
-      line-height: 1.7;
+    .hero h1 {
+      font-size: clamp(2.8rem, 8vw, 6rem);
+      font-weight: 800;
+      letter-spacing: -.01em;
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
     }
-
-    .dot {
+    .hero h1 span { color: var(--accent); }
+    .hero p {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 520px;
+      margin-bottom: 2.5rem;
+    }
+    .btn {
       display: inline-block;
-      width: 10px;
-      height: 10px;
-      background: #e44;
-      border-radius: 50%;
-      margin-right: 6px;
-      animation: pulse 1.5s infinite;
+      padding: .85rem 2.2rem;
+      border-radius: 6px;
+      font-size: .95rem;
+      font-weight: 600;
+      letter-spacing: .05em;
+      text-decoration: none;
+      transition: all .2s;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #000;
+    }
+    .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      margin-left: 1rem;
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── STATS STRIP ── */
+    .stats {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .stat {
+      flex: 1;
+      min-width: 160px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      border-right: 1px solid var(--border);
+    }
+    .stat:last-child { border-right: none; }
+    .stat-num {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: block;
+    }
+    .stat-label {
+      font-size: .8rem;
+      color: var(--muted);
+      letter-spacing: .08em;
+      text-transform: uppercase;
     }
 
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50%       { opacity: 0.4; transform: scale(0.7); }
+    /* ── FEATURES ── */
+    #features {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 6rem 2rem;
     }
+    .section-label {
+      text-align: center;
+      font-size: .75rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: .75rem;
+    }
+    .section-title {
+      text-align: center;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 700;
+      margin-bottom: 3.5rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2rem;
+      transition: border-color .2s, transform .2s;
+    }
+    .card:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .card-icon { font-size: 1.8rem; margin-bottom: 1rem; }
+    .card h3 { font-size: 1.1rem; margin-bottom: .5rem; }
+    .card p  { font-size: .9rem; color: var(--muted); }
 
+    /* ── CTA ── */
+    .cta {
+      background:
+        radial-gradient(ellipse 60% 80% at 50% 100%, rgba(201,168,108,.1) 0%, transparent 70%),
+        var(--surface);
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 6rem 2rem;
+    }
+    .cta h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 700; margin-bottom: 1rem; }
+    .cta p  { color: var(--muted); margin-bottom: 2rem; }
+
+    /* ── FOOTER ── */
     footer {
-      position: fixed;
-      bottom: 1.2rem;
-      font-size: 0.75rem;
-      color: #444;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 2rem;
+      font-size: .8rem;
+      color: var(--muted);
+    }
+
+    /* ── LIVE DOT ── */
+    .live { display: inline-flex; align-items: center; gap: .5rem; font-size: .8rem; color: #5c5; }
+    .live-dot {
+      width: 7px; height: 7px;
+      background: #5c5;
+      border-radius: 50%;
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity:1; transform:scale(1); }
+      50%      { opacity:.3; transform:scale(.65); }
     }
   </style>
 </head>
 <body>
-  <h1>Mysyzon</h1>
-  <p><span class="dot"></span>Coming soon &mdash; something beautiful is on the way.</p>
-  <footer>mysyzon &copy; 2026</footer>
+
+  <!-- NAV -->
+  <nav>
+    <a class="logo" href="#">MYSYZON</a>
+    <ul>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-tag">Welcome to Mysyzon</div>
+    <h1>Something <span>beautiful</span><br>is coming</h1>
+    <p>We are putting the finishing touches on something special. Stay tuned — you won't want to miss it.</p>
+    <div>
+      <a href="#features" class="btn btn-primary">Learn More</a>
+      <a href="#contact" class="btn btn-outline">Get Notified</a>
+    </div>
+    <br><br>
+    <span class="live"><span class="live-dot"></span> Live &amp; online</span>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat"><span class="stat-num">2026</span><span class="stat-label">Launching</span></div>
+    <div class="stat"><span class="stat-num">100%</span><span class="stat-label">Passion</span></div>
+    <div class="stat"><span class="stat-num">24/7</span><span class="stat-label">Online</span></div>
+    <div class="stat"><span class="stat-num">∞</span><span class="stat-label">Ideas</span></div>
+  </div>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="section-label">What's coming</div>
+    <h2 class="section-title">Built with care</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="card-icon">✦</div>
+        <h3>Beautiful Design</h3>
+        <p>Every detail crafted thoughtfully — clean, modern, and timeless.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">⚡</div>
+        <h3>Fast Experience</h3>
+        <p>Optimized for speed so nothing gets between you and the content.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🌍</div>
+        <h3>Available Everywhere</h3>
+        <p>Works flawlessly on any device — phone, tablet, or desktop.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta" id="contact">
+    <h2>Stay in the loop</h2>
+    <p>Drop your email and be the first to know when we launch.</p>
+    <form onsubmit="handleNotify(event)" style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;">
+      <input id="email-input" type="email" placeholder="your@email.com" required
+        style="padding:.8rem 1.2rem;border-radius:6px;border:1px solid #333;background:#1a1a1a;color:#fff;font-size:.95rem;min-width:260px;">
+      <button type="submit" class="btn btn-primary">Notify Me</button>
+    </form>
+    <p id="notify-msg" style="margin-top:1rem;color:#5c5;display:none;">You're on the list!</p>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    &copy; 2026 Mysyzon. All rights reserved.
+  </footer>
+
+  <script>
+    function handleNotify(e) {
+      e.preventDefault();
+      const email = document.getElementById('email-input').value;
+      // Track sign-up event in GA4
+      gtag('event', 'notify_signup', { email_domain: email.split('@')[1] });
+      document.getElementById('notify-msg').style.display = 'block';
+      document.getElementById('email-input').value = '';
+    }
+  </script>
 </body>
 </html>
